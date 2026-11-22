@@ -1,0 +1,204 @@
+EJEMPLO: EJECUCIÓN EN COPIA TEMPORAL DEL ASISTENTE, NO EN EL EQUIPO DEL ESTUDIANTE
+
+Semana 7 — Evidencia reproducible de pruebas de mutación
+Fecha del entorno de prueba: 2026-11-22T07:16:24+00:00
+Entorno: repositorio local; sin acceso a servicios externos.
+Suite base: .........................................................                [100%]
+57 passed in 0.07s
+
+Mutación: M1-categoria-sin-casefold
+Archivo: app/clasificador.py
+Modificación: CATEGORIAS_PERMITIDAS.get(respuesta.strip().casefold())  ==>  CATEGORIAS_PERMITIDAS.get(respuesta.strip())
+Pruebas: tests/test_s7_categorias.py
+Salida esperada: al menos un FAILED; observado: DETECTADA
+Código de salida: 1
+tegorias.py:28: AssertionError
+____________ test_s7_categoria_segun_catalogo[normaliza-mayusculas] ____________
+
+respuesta = '\tINTERFAZ\n', esperado = 'Interfaz'
+
+    @pytest.mark.parametrize(
+        ("respuesta", "esperado"),
+        [
+            pytest.param(
+                "Inventario", "Inventario", id="catalogo-inventario"
+            ),  # A1: válida.
+            pytest.param("  vEnTaS  ", "Ventas", id="normaliza-espacios"),  # A2: bordes.
+            pytest.param("\tINTERFAZ\n", "Interfaz", id="normaliza-mayusculas"),  # A3.
+            pytest.param("Otro", "Otro", id="catalogo-otro"),  # A4: etiqueta corta.
+            pytest.param("Otr", None, id="texto-un-caracter-menos"),  # A5: no existe.
+            pytest.param("Urgente", None, id="etiqueta-no-permitida"),  # A6.
+            pytest.param("", None, id="texto-vacio"),  # A7: longitud cero.
+            pytest.param("  ", None, id="solo-espacios"),  # A8: sin contenido.
+            pytest.param(None, None, id="valor-nulo"),  # A9: tipo inválido.
+            pytest.param(0, None, id="numero-cero"),  # A10: tipo inválido.
+            pytest.param(["Inventario"], None, id="lista-no-admitida"),  # A11.
+        ],
+    )
+    def test_s7_categoria_segun_catalogo(respuesta, esperado):
+        """El esperado proviene del catálogo fijo y la normalización documentada."""
+>       assert _categoria_valida(respuesta) == esperado
+E       AssertionError: assert None == 'Interfaz'
+E        +  where None = _categoria_valida('\tINTERFAZ\n')
+
+../semana7_work/Charry_JuanPablo_S5_AsistenteIA_Vivero/tests/test_s7_categorias.py:28: AssertionError
+_______________ test_s7_categoria_segun_catalogo[catalogo-otro] ________________
+
+respuesta = 'Otro', esperado = 'Otro'
+
+    @pytest.mark.parametrize(
+        ("respuesta", "esperado"),
+        [
+            pytest.param(
+                "Inventario", "Inventario", id="catalogo-inventario"
+            ),  # A1: válida.
+            pytest.param("  vEnTaS  ", "Ventas", id="normaliza-espacios"),  # A2: bordes.
+            pytest.param("\tINTERFAZ\n", "Interfaz", id="normaliza-mayusculas"),  # A3.
+            pytest.param("Otro", "Otro", id="catalogo-otro"),  # A4: etiqueta corta.
+            pytest.param("Otr", None, id="texto-un-caracter-menos"),  # A5: no existe.
+            pytest.param("Urgente", None, id="etiqueta-no-permitida"),  # A6.
+            pytest.param("", None, id="texto-vacio"),  # A7: longitud cero.
+            pytest.param("  ", None, id="solo-espacios"),  # A8: sin contenido.
+            pytest.param(None, None, id="valor-nulo"),  # A9: tipo inválido.
+            pytest.param(0, None, id="numero-cero"),  # A10: tipo inválido.
+            pytest.param(["Inventario"], None, id="lista-no-admitida"),  # A11.
+        ],
+    )
+    def test_s7_categoria_segun_catalogo(respuesta, esperado):
+        """El esperado proviene del catálogo fijo y la normalización documentada."""
+>       assert _categoria_valida(respuesta) == esperado
+E       AssertionError: assert None == 'Otro'
+E        +  where None = _categoria_valida('Otro')
+
+../semana7_work/Charry_JuanPablo_S5_AsistenteIA_Vivero/tests/test_s7_categorias.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_s7_categorias.py::test_s7_categoria_segun_catalogo[catalogo-inventario] - AssertionError: assert None == 'Inventario'
+ +  where None = _categoria_valida('Inventario')
+FAILED tests/test_s7_categorias.py::test_s7_categoria_segun_catalogo[normaliza-espacios] - AssertionError: assert None == 'Ventas'
+ +  where None = _categoria_valida('  vEnTaS  ')
+FAILED tests/test_s7_categorias.py::test_s7_categoria_segun_catalogo[normaliza-mayusculas] - AssertionError: assert None == 'Interfaz'
+ +  where None = _categoria_valida('\tINTERFAZ\n')
+FAILED tests/test_s7_categorias.py::test_s7_categoria_segun_catalogo[catalogo-otro] - AssertionError: assert None == 'Otro'
+ +  where None = _categoria_valida('Otro')
+4 failed, 7 passed in 0.06s
+Restauración: git restore -- app/clasificador.py
+
+Mutación: M2-rechazar-descripcion-500
+Archivo: app/clasificador.py
+Modificación: if not 1 <= len(descripcion) <= 500:  ==>  if not 1 <= len(descripcion) < 500:
+Pruebas: tests/test_s7_clasificacion.py
+Salida esperada: al menos un FAILED; observado: DETECTADA
+Código de salida: 1
+..F............                                                          [100%]
+=================================== FAILURES ===================================
+______ test_s7_descripcion_valida_se_envia_recortada[limite-superior-500] ______
+
+descripcion = 'ñññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ...ññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ'
+esperado_servicio = 'ñññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ...ññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ'
+
+    @pytest.mark.parametrize(
+        ("descripcion", "esperado_servicio"),
+        [
+            pytest.param("X", "X", id="limite-inferior-1"),  # B1: primer válido.
+            pytest.param("á" * 499, "á" * 499, id="borde-499"),  # B2: previo al máximo.
+            pytest.param("ñ" * 500, "ñ" * 500, id="limite-superior-500"),  # B3.
+            pytest.param("  Orquídea  ", "Orquídea", id="recorta-espacios"),  # B4.
+            pytest.param(
+                "Guayacán: opción 'Trasplante'",
+                "Guayacán: opción 'Trasplante'",
+                id="tildes-y-apostrofo",
+            ),  # B5: síntesis local.
+        ],
+    )
+    def test_s7_descripcion_valida_se_envia_recortada(descripcion, esperado_servicio):
+        """Las descripciones entre 1 y 500 caracteres se pasan a la IA."""
+        incidencia = Incidencia("INC-LIM", descripcion)
+        registros = {incidencia.codigo: incidencia}
+        recibidos = []
+    
+        def servicio(texto):
+            recibidos.append(texto)
+            return "Inventario"
+    
+>       resultado = clasificar_incidencia(registros, "INC-LIM", servicio)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../semana7_work/Charry_JuanPablo_S5_AsistenteIA_Vivero/tests/test_s7_clasificacion.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+incidencias = {'INC-LIM': Incidencia(codigo='INC-LIM', descripcion='ññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ...ññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ', categoria_sugerida=None, estado='PENDIENTE_REVISION')}
+codigo = 'INC-LIM'
+servicio_ia = <function test_s7_descripcion_valida_se_envia_recortada.<locals>.servicio at 0x7fa94a1ca3e0>
+
+    def clasificar_incidencia(
+        incidencias: dict[str, Incidencia],
+        codigo: str,
+        servicio_ia: Callable[[str], str],
+    ) -> ResultadoClasificacion:
+        """Clasifica un reporte existente sin modificar existencias del vivero.
+    
+        Recibe un diccionario de incidencias, un código y un clasificador.
+        Devuelve una sugerencia con su mensaje, o un error recuperable sin
+        modificar el registro. Conserva el estado pendiente de revisión.
+    
+        Lanza ``KeyError`` para códigos inexistentes y ``ValueError`` para
+        descripciones vacías o mayores de 500 caracteres (sin espacios laterales).
+        """
+        incidencia = incidencias[codigo]
+        descripcion = incidencia.descripcion.strip()
+        if not 1 <= len(descripcion) < 500:
+>           raise ValueError("La descripción debe contener entre 1 y 500 caracteres")
+E           ValueError: La descripción debe contener entre 1 y 500 caracteres
+
+app/clasificador.py:65: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_s7_clasificacion.py::test_s7_descripcion_valida_se_envia_recortada[limite-superior-500] - ValueError: La descripción debe contener entre 1 y 500 caracteres
+1 failed, 14 passed in 0.06s
+Restauración: git restore -- app/clasificador.py
+
+Mutación: M3-aceptar-65537-bytes
+Archivo: app/proveedor_openai.py
+Modificación: if len(cuerpo) > MAX_BYTES_RESPUESTA:  ==>  if len(cuerpo) > MAX_BYTES_RESPUESTA + 1:
+Pruebas: tests/test_s7_proveedor.py
+Salida esperada: al menos un FAILED; observado: DETECTADA
+Código de salida: 1
+..........F..                                                            [100%]
+=================================== FAILURES ===================================
+_________________ test_s7_proveedor_limite_bytes[exceso-65537] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f797b40a6d0>
+tamano = 65537, debe_aceptar = False
+
+    @pytest.mark.parametrize(
+        ("tamano", "debe_aceptar"),
+        [
+            pytest.param(MAX_BYTES_RESPUESTA - 1, True, id="borde-65535"),  # C9.
+            pytest.param(MAX_BYTES_RESPUESTA, True, id="limite-65536"),  # C10.
+            pytest.param(MAX_BYTES_RESPUESTA + 1, False, id="exceso-65537"),  # C11.
+        ],
+    )
+    def test_s7_proveedor_limite_bytes(monkeypatch, tamano, debe_aceptar):
+        """Borde 65.536: el tamaño se mide en bytes de respuesta HTTP."""
+        base = json.dumps(_respuesta("Inventario")).encode("utf-8")
+        assert len(base) < tamano
+        cuerpo = base + b" " * (tamano - len(base))  # JSON permite espacios finales.
+        monkeypatch.setattr(modulo, "urlopen", lambda solicitud, timeout: BytesIO(cuerpo))
+        proveedor = ProveedorOpenAI("clave-ficticia")
+    
+        if debe_aceptar:
+            assert proveedor("Conteo físico del vivero") == "Inventario"
+        else:
+>           with pytest.raises(ErrorProveedorIA, match="demasiado grande"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'app.clasificador.ErrorProveedorIA'>
+
+../semana7_work/Charry_JuanPablo_S5_AsistenteIA_Vivero/tests/test_s7_proveedor.py:90: Failed
+=========================== short test summary info ============================
+FAILED tests/test_s7_proveedor.py::test_s7_proveedor_limite_bytes[exceso-65537] - Failed: DID NOT RAISE <class 'app.clasificador.ErrorProveedorIA'>
+1 failed, 12 passed in 0.06s
+Restauración: git restore -- app/proveedor_openai.py
+
+Mutaciones detectadas: 3/3
+Suite tras git restore:
+.........................................................                [100%]
+57 passed in 0.07s

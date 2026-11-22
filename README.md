@@ -2,7 +2,7 @@
 
 **Autor:** Juan Pablo Charry Herrera  
 **Asignatura:** Seminario Inteligencia Artificial Aplicada al Ciclo de Vida del Software  
-**Entrega:** Semana 6 — revisión del primer incremento funcional
+**Entrega:** Semana 7 — suite de pruebas y registro formal (conserva Semanas 5–6)
 
 ## 1. ¿Qué es el proyecto?
 
@@ -67,7 +67,7 @@ python demo.py
 **Demostración opcional con API real** (puede generar cargos y no fue probada con una clave real en esta entrega):
 
 ```powershell
-$env:OPENAI_API_KEY = "TU_CLAVE_PRIVADA"
+$env:OPENAI_API_KEY = "*********"
 $env:OPENAI_MODEL = "gpt-6-luna"
 python demo_ia_real.py
 ```
@@ -120,3 +120,50 @@ Se utilizó ChatGPT como apoyo para el contrato, la propuesta de pruebas, la imp
 ## 8. Autor y licencia
 
 **Juan Pablo Charry Herrera**, proyecto académico de Ingeniería de Software. **Licencia:** sin licencia de reutilización declarada; se reserva la decisión de publicar una licencia posteriormente. El código se conserva para evaluación educativa y las credenciales no se incluyen en el repositorio.
+
+
+## 9. Semana 7 — suite formal y registro de pruebas
+
+La **Semana 7** no altera el contrato ni la implementación de la HU-03. A partir
+de las reglas documentadas de la Semana 6 se añadieron pruebas que cubren tres
+ funciones:
+
+- `_categoria_valida`: 11 casos de equivalencias válidas/invalidas y bordes textuales.
+- `clasificar_incidencia`: 15 casos de validación, límites 0/1/499/500/501 y
+  tabla de decisión que combina existencia, descripción, proveedor y categoría.
+- `ProveedorOpenAI.__call__` y validación de su configuración: 13 casos de
+  estructura JSON, errores y fronteras de 65.535/65.536/65.537 bytes.
+
+Las nuevas pruebas están en `tests/test_s7_*.py` y los datos sintéticos se
+comparten desde `tests/conftest.py`. El diseño, los esperados y las decisiones
+sobre pruebas generadas con IA están en **`registro_pruebas.md`**.
+
+Para ejecutar toda la suite:
+
+```powershell
+python -m pytest -v
+python -m ruff check .
+```
+
+Para verificar que las nuevas pruebas detectan tres errores deliberados,
+primero confirma que tu repositorio está limpio (`git status`) y haz commit
+de los nuevos archivos. Después ejecuta:
+
+```powershell
+python herramientas/probar_mutaciones_semana7.py
+python -m pytest -v
+```
+
+El script modifica temporalmente una condición a la vez, ejecuta las pruebas
+correspondientes y realiza `git restore` del archivo afectado. No borra ni
+altera los tests. Guarda la salida real de tu computador en
+`evidencias/semana7_mutaciones.txt`, que debes revisar y subir con Git.
+
+**Comprobación de referencia:** en una copia aislada del código de Semana 6 se
+obtuvieron **57 pruebas aprobadas** (18 previas + 39 nuevas) y se detectaron
+**3 de 3 mutaciones**. Debes verificarlo de nuevo en tu repositorio: esta cifra
+no sustituye la evidencia de ejecución personal. La versión del proyecto sigue
+sin verificar la exactitud de una IA real con datos del vivero.
+
+`pytest.approx` no se usa: estas funciones no calculan resultados decimales.
+Los esperados son textos, errores, enteros de longitud y estados exactos.

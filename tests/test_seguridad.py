@@ -36,7 +36,11 @@ def test_abuso_redireccion_externa_no_se_sigue():
 def test_abuso_url_no_autorizada_se_rechaza():
     """No admite esquemas file: ni destinos externos."""
     with pytest.raises(ValueError, match="Destino HTTP no permitido"):
-        modulo.urlopen(Request("file:///etc/passwd"), timeout=1)
+        modulo.urlopen(
+            Request("file:///etc/passwd"),  # noqa: S310
+            timeout=1,
+        )
+ 
 
 
 def test_abuso_respuesta_excesiva_se_rechaza(monkeypatch):

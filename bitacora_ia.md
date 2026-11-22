@@ -134,3 +134,50 @@ El riesgo de redirección obligó a corregir una justificación anterior demasia
 Las nuevas pruebas comprobaron que los errores del proveedor no alteran el reporte.  
 También fue necesario ajustar el README a los archivos realmente presentes.  
 Antes de entregar, debo ejecutar el flujo actualizado en GitHub y revisar sus resultados.
+
+---
+
+# Semana 7 — Diseño y verificación de pruebas (22/11/2026)
+
+> Estas entradas documentan el trabajo **asistido por ChatGPT en esta conversación**. Las pruebas se ejecutaron primero en una copia aislada del ZIP de Semana 6; antes de presentar la entrega, el estudiante debe revisarlas, ejecutarlas en su repositorio y registrar cualquier ajuste propio. Las decisiones propuestas no equivalen automáticamente a una aprobación del cliente o del docente.
+
+### Entrada S7-01 — Diseño formal de casos con IA
+
+- **Fecha de elaboración:** 2026-11-22.
+- **Prompt del usuario (resumen fiel de esta solicitud):** «Eres un diseñador de pruebas para software [...] realiza los ejercicios documentados en el PDF, desarrolla estas pruebas con el software del asistente de IA para un vivero y entrégame el paso a paso».
+- **Herramienta:** ChatGPT.
+- **Resultado:** propuesta de tres grupos de reglas: normalización de categorías, clasificación de incidencias y procesamiento de respuesta del proveedor. Para cada uno se definieron equivalencias válidas e inválidas, bordes y, para `clasificar_incidencia`, una tabla de decisión con precedencia de validaciones.
+- **Decisión sugerida:** **Aceptada con ajustes**: no se incluyeron permisos ni reglas de inventario no presentes en la versión en memoria; el límite 65.536 bytes se identificó como una decisión técnica de Semana 6, no una solicitud nueva del cliente.
+- **Verificación realizada en esta conversación:** contraste de esperados con la HU-03, el contrato del README de Semana 6 y los archivos efectivamente proporcionados; identificación de ambigüedades sobre longitud Unicode, sinónimos y permisos.
+- **Verificación que debe completar el estudiante:** revisar las 39 filas de `registro_pruebas.md` y confirmar los criterios con el docente cuando el contrato no los resuelva.
+
+### Entrada S7-02 — Generación y revisión de pruebas pytest
+
+- **Fecha de elaboración:** 2026-11-22.
+- **Prompt de trabajo derivado de la tarea (no enviado como mensaje adicional):** «A partir de las reglas y tablas revisadas, generar pruebas unitarias sin tocar `app/`, con `pytest.mark.parametrize`, expected explícitos, excepciones exactas y dobles de prueba para la API».
+- **Herramienta:** ChatGPT para generar código; pytest para verificar el resultado.
+- **Resultado:** `tests/test_s7_categorias.py` (11 casos), `tests/test_s7_clasificacion.py` (15) y `tests/test_s7_proveedor.py` (13), que complementan los 18 casos existentes. Se añadieron comentarios por fila parametrizada.
+- **Decisión sugerida:** **Aceptada con correcciones**. Se descartaron aserciones débiles (`is not None`), supuestos contrarios al límite de 500, una conversión ficticia de `Urgente` a `Otro` y llamadas reales a API.
+- **Verificación realizada en copia aislada:** `python -m pytest -q` mostró **57 passed**. Se introdujeron tres errores deliberados: las pruebas de categoría, longitud y respuesta excesiva detectaron los tres. Un script restaura los cambios con Git.
+- **Limitación:** en este entorno no se ejecutó Ruff; el estudiante debe ejecutar `python -m ruff check .` y su suite en el repositorio real.
+- **Referencia:** `registro_pruebas.md`, secciones 1–3; `evidencias/semana7_mutaciones_ejemplo.txt`.
+
+### Entrada S7-03 — Generación de datos ficticios y verificación
+
+- **Fecha de elaboración:** 2026-11-22.
+- **Prompt de trabajo derivado de la guía (no enviado como mensaje adicional):** «Construir un fixture de incidencias inventadas de un vivero colombiano con tildes, ñ, apóstrofos, espacios, texto vacío y valores frontera; evitar datos personales reales».
+- **Herramienta:** ChatGPT.
+- **Resultado:** fixture `incidencias_sinteticas` en `tests/conftest.py` con cuatro reportes ficticios sobre orquídeas, cañaguate, guayacán y un control de interfaz; casos parametrizados con longitudes 0, 1, 499, 500 y 501 y un JSON de 65.535, 65.536 y 65.537 bytes.
+- **Decisión sugerida:** **Aceptada con ajustes**: el cero se usa como valor contextual en una descripción, no como regla inventada para descontar existencias; los datos no incluyen clientes ni números reales.
+- **Verificación realizada:** las pruebas pasan sin Internet, sin API Key y sin dependencias del vivero real. Las mutaciones detectaron que los límites eran efectivamente comprobados; la evidencia se guardó en una copia de validación.
+- **Verificación que debe completar el estudiante:** inspeccionar el fixture y documentar el resultado de la suite y las mutaciones ejecutadas en su propio repositorio.
+
+### Reflexión propuesta para personalizar (7 líneas)
+
+La IA ayudó a convertir las reglas del clasificador en particiones y casos límite concretos.  
+El mayor aporte fue la tabla de decisión, porque mostró qué validación tiene prioridad.  
+No bastaba con comprobar que las pruebas estuvieran en verde; había que demostrar que detectaban errores.  
+Al cambiar la comparación del máximo de 500 caracteres, la prueba del borde sí falló.  
+También se detectaron mutaciones en categorías y en el tamaño máximo de la respuesta HTTP.  
+El uso de datos ficticios permitió trabajar con tildes y nombres de plantas sin exponer información personal.  
+Para una siguiente versión validaría las reglas ambiguas con el cliente antes de ampliar la funcionalidad.
