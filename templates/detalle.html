@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ incidencia.codigo }}{% endblock %}
+{% block contenido %}
+<div class="backline"><a href="/">← Todas las incidencias</a></div>
+<div class="page-head"><div><div class="eyebrow">DETALLE DE INCIDENCIA · {{ incidencia.codigo }}</div>
+  <h1>{{ incidencia.producto }}</h1>
+  <p>Registrada el {{ incidencia.creado_en[:10] }} · Última actualización {{ incidencia.actualizado_en[:10] }}</p></div>
+  <a href="/incidencias/{{ incidencia.id }}/editar" class="btn btn-secondary">✎ Editar reporte</a>
+</div>
+<div class="detail-grid"><section class="panel detail-panel">
+  <div class="section-heading"><span class="section-icon">▤</span><div><h2>Información del reporte</h2><p>Descripción original proporcionada por el empleado</p></div></div>
+  <div class="label-small">CÓDIGO</div><div class="code big-code">{{ incidencia.codigo }}</div>
+  <div class="label-small margin-top">DESCRIPCIÓN DEL PROBLEMA</div>
+  <div class="description">{{ incidencia.descripcion }}</div>
+  <div class="label-small margin-top">ESTADO</div>
+  <span class="badge {% if incidencia.estado == 'VALIDADA' %}validated{% else %}pending{% endif %}">{% if incidencia.estado == 'VALIDADA' %}✓ Validada{% else %}◷ Pendiente de revisión{% endif %}</span>
+  <div class="divider"></div>
+  <div class="label-small">ARCHIVAR INCIDENCIA</div>
+  <form method="post" action="/incidencias/{{ incidencia.id }}/archivar" onsubmit="return confirm('¿Archivar {{ incidencia.codigo }}? Podrás restaurarla después.')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger-outline" type="submit">Archivar reporte</button></form>
+</section>
+<section class="panel detail-panel ai-panel">
+  <div class="section-heading"><span class="section-icon purple">✧</span><div><h2>Asistente de IA</h2><p>Clasificación local gratuita u OpenAI opcional · requiere revisión</p></div></div>
+  <div class="ai-status"><div class="label-small">CATEGORÍA SUGERIDA</div>
+    {% if incidencia.categoria_sugerida %}<div class="ai-result">{{ incidencia.categoria_sugerida }}</div><div class="subtle">Sugerida por {{ incidencia.modelo_ia or 'un clasificador' }}</div>
+    {% else %}<div class="ai-empty">Todavía no hay una categoría sugerida.</div>{% endif %}
+  </div>
+  {% if incidencia.estado == 'PENDIENTE_REVISION' %}
+    <form method="post" action="/incidencias/{{ incidencia.id }}/clasificar-local">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-purple full-width" type="submit">✦ Clasificar localmente (gratis)</button>
+      <p class="field-hint">Modelo de aprendizaje automático Naive Bayes, entrenado con ejemplos sintéticos. Funciona sin Internet ni API Key.</p>
+    </form>
+    {% if openai_habilitado %}<form method="post" action="/incidencias/{{ incidencia.id }}/clasificar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-secondary full-width" type="submit">✧ Clasificar con OpenAI (opcional)</button>
+      <p class="field-hint">Esta opción envía el texto a OpenAI. Requiere créditos de API e Internet.</p></form>
+    {% else %}<div class="soft-warning">OpenAI no está configurado. Puedes usar el clasificador local gratuito de arriba, sin API Key.</div>{% endif %}
+  {% else %}<span class="badge validated">✓ Clasificación revisada</span>
+    <p class="field-hint">Para solicitar otra clasificación, edita la descripción del reporte.</p>{% endif %}
+  <div class="divider"></div><div class="label-small">REVISIÓN HUMANA</div>
+  {% if incidencia.categoria_final %}<div class="final-label">{{ incidencia.categoria_final }} <span>✓ Confirmada</span></div>{% endif %}
+  <form method="post" action="/incidencias/{{ incidencia.id }}/validar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="field-label" for="categoria">Categoría definitiva</label>
+    <select class="form-control" id="categoria" name="categoria" required>
+      <option value="" disabled {% if not incidencia.categoria_final and not incidencia.categoria_sugerida %}selected{% endif %}>Selecciona una categoría</option>
+      {% for c in categorias %}<option value="{{ c }}" {% if (incidencia.categoria_final or incidencia.categoria_sugerida) == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select><button type="submit" class="btn btn-primary full-width">✓ Validar clasificación</button>
+  </form>
+  <p class="disclaimer">La categoría sugerida por el modelo nunca es aprobada automáticamente. Puedes corregirla antes de guardar.</p>
+</section></div>
+{% endblock %}

@@ -40,7 +40,6 @@ def test_abuso_url_no_autorizada_se_rechaza():
             Request("file:///etc/passwd"),  # noqa: S310
             timeout=1,
         )
- 
 
 
 def test_abuso_respuesta_excesiva_se_rechaza(monkeypatch):

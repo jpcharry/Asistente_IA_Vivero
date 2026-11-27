@@ -11,6 +11,9 @@ venv/
 .env
 .env.*
 !.env.example
+!.env.web.example
+var/
+*.sqlite3
 # IDE y sistemas operativos
 .vscode/
 .idea/

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if incidencia and incidencia.id %}Editar incidencia{% else %}Nueva incidencia{% endif %}{% endblock %}
+{% block contenido %}
+<div class="backline"><a href="{% if incidencia and incidencia.id %}/incidencias/{{ incidencia.id }}{% else %}/{% endif %}">← Volver</a></div>
+<div class="page-head narrow-head"><div><div class="eyebrow">GESTIÓN DE REPORTES</div>
+  <h1>{% if incidencia and incidencia.id %}Editar incidencia{% else %}Registrar incidencia{% endif %}</h1>
+  <p>Completa los datos del problema detectado en el vivero.</p></div></div>
+<div class="form-layout"><div class="panel form-panel">
+  {% if error %}<div class="alert danger" role="alert">⚠ {{ error }}</div>{% endif %}
+  <form method="post" action="{% if incidencia and incidencia.id %}/incidencias/{{ incidencia.id }}/editar{% else %}/incidencias{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="field-label" for="producto">Producto relacionado <span>*</span></label>
+    <input id="producto" class="form-control" type="text" name="producto" maxlength="80" required placeholder="Ejemplo: Rosa roja, matera #12..." value="{{ incidencia.producto if incidencia else '' }}">
+    <p class="field-hint">Nombre del producto o área del vivero (máx. 80 caracteres).</p>
+    <label class="field-label" for="descripcion">Descripción del problema <span>*</span></label>
+    <textarea id="descripcion" class="form-control" name="descripcion" rows="7" maxlength="500" minlength="1" required placeholder="Describe qué ocurrió. Ejemplo: el inventario indica 60 plantas, pero al contarlas solo hay 48...">{{ incidencia.descripcion if incidencia else '' }}</textarea>
+    <p class="field-hint">Escribe entre 1 y 500 caracteres. Solo se enviará esta descripción al clasificador.</p>
+    {% if incidencia and incidencia.id %}<div class="soft-warning">Si cambias la descripción, se eliminan la categoría anterior y la validación, porque deben volver a revisarse.</div>{% endif %}
+    <div class="form-actions"><a href="{% if incidencia and incidencia.id %}/incidencias/{{ incidencia.id }}{% else %}/{% endif %}" class="btn btn-secondary">Cancelar</a>
+      <button class="btn btn-primary" type="submit">{% if incidencia and incidencia.id %}Guardar cambios{% else %}Registrar incidencia{% endif %}</button></div>
+  </form></div>
+  <aside class="info-aside"><div class="icon-large">✳</div><h3>Del reporte a la revisión</h3>
+  <p>Una vez registrada, la incidencia estará disponible para clasificar con OpenAI.</p>
+  <div class="step"><span>01</span> Registrar el problema</div>
+  <div class="step"><span>02</span> Obtener sugerencia de IA</div>
+  <div class="step"><span>03</span> Validar o corregir categoría</div>
+  <small>La IA no cambia precios, cantidades ni movimientos del inventario.</small></aside>
+</div>
+{% endblock %}

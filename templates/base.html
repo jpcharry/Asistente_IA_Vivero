@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142b22">
+    <title>{% block titulo %}Vivero Alto Magdalena{% endblock %} · Gestión de incidencias</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/estilos.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/" class="brand">
+        <span class="brand-icon" aria-hidden="true">✳</span>
+        <span><b>Vivero<span class="brand-accent">Alto Magdalena</span></b><small>Centro de incidencias</small></span>
+      </a>
+      <div class="nav-label">ESPACIO DE TRABAJO</div>
+      <nav class="nav">
+        <a href="/" class="nav-item {% if request.url.path == '/' %}selected{% endif %}"><span>▤</span> Panel de control</a>
+        <a href="/incidencias/nueva" class="nav-item {% if request.url.path.endswith('/nueva') %}selected{% endif %}"><span>＋</span> Nueva incidencia</a>
+        <a href="/archivadas" class="nav-item {% if request.url.path == '/archivadas' %}selected{% endif %}"><span>▣</span> Archivadas</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="signal {% if openai_habilitado %}online{% else %}offline{% endif %}"></span>
+          <div><b>{% if openai_habilitado %}OpenAI configurada{% else %}Sin clave OpenAI{% endif %}</b>
+          <small>{% if openai_habilitado %}Modelo: {{ modelo }}{% else %}Configura la clave para clasificar{% endif %}</small></div>
+        </div>
+        <p>Prototipo académico · HU-03<br>La IA sugiere; una persona valida.</p>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="crumb">Seminario IA <span>›</span> <strong>Inventario de vivero</strong></div>
+        <div class="userbox"><span class="avatar">JC</span><span>Juan Pablo Charry</span></div>
+      </header>
+      <main class="main">
+        {% if mensaje %}
+          <div class="alert {% if mensaje.nivel == 'error' %}danger{% else %}ok{% endif %}" role="status">
+            <span>{% if mensaje.nivel == 'error' %}⚠{% else %}✓{% endif %}</span> {{ mensaje.texto }}
+          </div>
+        {% endif %}
+        {% block contenido %}{% endblock %}
+      </main>
+      <footer>Vivero IA · Sistema de clasificación de incidencias · La plataforma no modifica existencias ni ventas.</footer>
+    </div>
+  </div>
+</body>
+</html>

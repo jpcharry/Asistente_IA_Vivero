@@ -67,7 +67,7 @@ python demo.py
 **Demostración opcional con API real** (puede generar cargos y no fue probada con una clave real en esta entrega):
 
 ```powershell
-$env:OPENAI_API_KEY = "*********"
+$env:OPENAI_API_KEY = "TU_CLAVE_PRIVADA"
 $env:OPENAI_MODEL = "gpt-6-luna"
 python demo_ia_real.py
 ```

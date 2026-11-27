@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block titulo %}Archivadas{% endblock %}
+{% block contenido %}
+<div class="page-head"><div><div class="eyebrow">HISTORIAL Y TRAZABILIDAD</div><h1>Incidencias archivadas</h1><p>Los reportes archivados no se eliminan de la base de datos.</p></div><a class="btn btn-secondary" href="/">← Volver al panel</a></div>
+<div class="panel"><div class="panel-head"><div><h2>Archivo de incidencias</h2><p>Recupera reportes cuando sea necesario.</p></div><span class="pill-neutral">{{ incidencias|length }} archivadas</span></div>
+<div class="table-scroller"><table><thead><tr><th>Código</th><th>Producto</th><th>Descripción</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+{% for r in incidencias %}<tr><td class="code">{{ r.codigo }}</td><td><strong>{{ r.producto }}</strong></td><td><span class="truncate">{{ r.descripcion }}</span></td><td>{{ r.estado }}</td>
+  <td><form method="post" action="/incidencias/{{ r.id }}/restaurar"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="btn btn-secondary small">↶ Restaurar</button></form></td></tr>
+{% else %}<tr><td colspan="5"><div class="empty"><span>▣</span><h3>No hay incidencias archivadas</h3><p>Los reportes archivados aparecerán aquí.</p></div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block titulo %}Panel de control{% endblock %}
+{% block contenido %}
+<div class="page-head">
+  <div><div class="eyebrow">OPERACIÓN DEL VIVERO</div><h1>Centro de incidencias <span class="leaf">✳</span></h1>
+    <p>Registra problemas del inventario, recibe sugerencias de OpenAI y valida los resultados.</p></div>
+  <a class="btn btn-primary" href="/incidencias/nueva"><span>＋</span> Nueva incidencia</a>
+</div>
+<div class="stat-grid">
+  <article class="stat"><div class="stat-top"><span>Total activas</span><span class="icon cream">▤</span></div><div class="stat-num">{{ resumen.total }}</div><div class="stat-note">Incidencias registradas</div></article>
+  <article class="stat"><div class="stat-top"><span>Con sugerencia</span><span class="icon lilac">✧</span></div><div class="stat-num">{{ resumen.sugeridas }}</div><div class="stat-note">Categoría propuesta por IA</div></article>
+  <article class="stat"><div class="stat-top"><span>Por revisar</span><span class="icon amber">◷</span></div><div class="stat-num">{{ resumen.pendientes }}</div><div class="stat-note">Esperan revisión humana</div></article>
+  <article class="stat"><div class="stat-top"><span>Validadas</span><span class="icon mint">✓</span></div><div class="stat-num">{{ resumen.validadas }}</div><div class="stat-note">Decisión confirmada</div></article>
+</div>
+<div class="panel">
+  <div class="panel-head"><div><h2>Incidencias registradas</h2><p>Consulta y administra los reportes del vivero.</p></div><span class="pill-neutral">{{ incidencias|length }} resultados</span></div>
+  <form class="filters" method="get" action="/">
+    <label class="searchbox"><span>⌕</span><input name="buscar" placeholder="Buscar por producto o descripción..." value="{{ filtros.buscar }}" aria-label="Buscar"></label>
+    <select name="categoria" aria-label="Categoría"><option value="">Todas las categorías</option>
+      {% for c in categorias %}<option value="{{ c }}" {% if filtros.categoria == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <select name="estado" aria-label="Estado"><option value="">Todos los estados</option>
+      <option value="PENDIENTE_REVISION" {% if filtros.estado == 'PENDIENTE_REVISION' %}selected{% endif %}>Pendiente de revisión</option>
+      <option value="VALIDADA" {% if filtros.estado == 'VALIDADA' %}selected{% endif %}>Validada</option></select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    {% if filtros.buscar or filtros.categoria or filtros.estado %}<a class="reset" href="/">Limpiar</a>{% endif %}
+  </form>
+  <div class="table-scroller"><table><thead><tr><th>Código</th><th>Producto relacionado</th><th>Categoría IA</th><th>Estado</th><th>Creación</th><th></th></tr></thead>
+    <tbody>
+    {% for r in incidencias %}
+      <tr><td><a class="code" href="/incidencias/{{ r.id }}">{{ r.codigo }}</a></td>
+        <td><strong>{{ r.producto }}</strong><small class="truncate">{{ r.descripcion }}</small></td>
+        <td>{% if r.categoria_sugerida %}<span class="category">{{ r.categoria_sugerida }}</span>{% else %}<span class="muted">Sin clasificar</span>{% endif %}</td>
+        <td><span class="badge {% if r.estado == 'VALIDADA' %}validated{% else %}pending{% endif %}">{% if r.estado == 'VALIDADA' %}✓ Validada{% else %}◷ Pendiente{% endif %}</span></td>
+        <td class="date">{{ r.creado_en[:10] }}</td>
+        <td><a class="arrow" href="/incidencias/{{ r.id }}" aria-label="Ver {{ r.codigo }}">↗</a></td></tr>
+    {% else %}<tr><td colspan="6"><div class="empty"><span>✳</span><h3>No hay incidencias para mostrar</h3><p>Registra la primera incidencia o cambia los filtros de búsqueda.</p><a href="/incidencias/nueva" class="btn btn-primary">Crear incidencia</a></div></td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+<div class="tip"><span>✦</span><div><strong>¿Cómo funciona la clasificación?</strong><p>Al abrir un reporte puedes solicitar una sugerencia a OpenAI. La categoría se guarda como pendiente hasta que una persona la apruebe o corrija.</p></div></div>
+{% endblock %}
